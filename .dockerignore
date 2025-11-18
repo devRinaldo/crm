@@ -1,0 +1,10 @@
+vendor/
+node_modules/
+.git/
+.gitignore
+*.md
+config/config.php
+public/storage/quotes/*.pdf
+.env
+.DS_Store
+Thumbs.db

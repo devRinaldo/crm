@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: crm-app
+    ports:
+      - "8000:80"
+    volumes:
+      - ./public/storage:/var/www/html/public/storage
+      - ./config:/var/www/html/config
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: crm
+      DB_USER: crm_user
+      DB_PASSWORD: crm_password
+      APP_BASE_URL: http://localhost:8000
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - crm-network
+
+  db:
+    image: mysql:8.0
+    container_name: crm-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: crm
+      MYSQL_USER: crm_user
+      MYSQL_PASSWORD: crm_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - crm-network
+
+volumes:
+  mysql-data:
+
+networks:
+  crm-network:
+    driver: bridge
